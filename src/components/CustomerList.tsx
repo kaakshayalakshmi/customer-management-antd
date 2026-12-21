@@ -2,18 +2,19 @@ import { Button, Empty, Popconfirm, Space, Table, Tag } from "antd";
 import { useNavigate } from "react-router-dom";
 import { formatCustomerId, type Customer } from "../types/customer";
 
-interface Props {
+interface CustomerListProps {
   customers: Customer[];
   searching: boolean;
   deleting: boolean;
   onDelete: (id: number) => Promise<void>;
 }
+
 export default function CustomerList({
   customers,
   searching,
   deleting,
   onDelete,
-}: Props) {
+}: CustomerListProps) {
   const navigate = useNavigate();
   return (
     <Table<Customer>

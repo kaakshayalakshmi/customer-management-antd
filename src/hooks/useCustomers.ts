@@ -3,18 +3,22 @@ import { useCallback, useEffect, useState } from "react";
 import { getCustomer, getCustomers } from "../services/customerService";
 import type { Customer } from "../types/customer";
 
-export function useCustomers() {
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+function useCustomerError(error: string) {
   const { notification } = App.useApp();
   useEffect(() => {
     if (error)
       notification.error({
         message: "Customer data unavailable",
-        description: error + " Check JSON Server.",
+        description: error,
       });
   }, [error, notification]);
+}
+
+export function useCustomers() {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useCustomerError(error);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -42,16 +46,10 @@ export function useCustomer(id: number) {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const { notification } = App.useApp();
-  useEffect(() => {
-    if (error)
-      notification.error({
-        message: "Customer data unavailable",
-        description: error + " Check JSON Server.",
-      });
-  }, [error, notification]);
+  useCustomerError(error);
 
   useEffect(() => {
+    // Ignore a late response if the user has opened a different customer.
     let active = true;
 
     async function loadCustomer() {

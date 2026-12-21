@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Outlet, useNavigate, useParams } from "react-router-dom";
 import CustomerList from "../components/CustomerList";
 import CustomerForm from "../components/CustomerForm";
 import CustomerView from "../components/CustomerView";
 import { App, Alert, Button, Card, Input, Spin } from "antd";
-import { Outlet } from "react-router-dom";
 import { useCustomers, useCustomer } from "../hooks/useCustomers";
 import {
   createCustomer,
@@ -20,6 +19,7 @@ export default function CustomerManagement() {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const [deleting, setDeleting] = useState(false);
+
   const query = search.trim().toLowerCase();
   const filteredCustomers = customers.filter(
     (customer) =>
@@ -28,6 +28,7 @@ export default function CustomerManagement() {
       customer.name.toLowerCase().includes(query) ||
       customer.pan.toLowerCase().includes(query),
   );
+
   async function handleDelete(id: number) {
     if (deleting) return;
     setDeleting(true);
@@ -80,17 +81,19 @@ export default function CustomerManagement() {
             <CustomerList
               key={query}
               customers={filteredCustomers}
-              searching={!!query}
+              searching={query.length > 0}
               deleting={deleting}
               onDelete={handleDelete}
             />
           )}
         </Spin>
       </Card>
+      {/* The nested route opens customer details above the current search results. */}
       <Outlet />
     </>
   );
 }
+
 export function CreateCustomerPage() {
   const navigate = useNavigate();
 
@@ -111,7 +114,8 @@ export function CustomerDetailsPage({
 }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { customer, loading, error } = useCustomer(Number(id));
+  const customerId = Number(id);
+  const { customer, loading, error } = useCustomer(customerId);
 
   if (loading) return <Spin aria-label="Loading customer" />;
   if (error || !customer) {
@@ -126,7 +130,7 @@ export function CustomerDetailsPage({
   }
 
   async function handleSave(data: CustomerInput) {
-    await updateCustomer(Number(id), data);
+    await updateCustomer(customerId, data);
     navigate("/customers");
   }
 

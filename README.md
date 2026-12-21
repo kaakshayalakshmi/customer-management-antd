@@ -27,6 +27,15 @@ JSON Server runs at http://localhost:3001 and Vite normally runs on port 5173.
 Keep both terminals running. To check TypeScript and build the project, run
 `npm run build`.
 
+## Follow one customer through the code
+
+1. Start in `src/main.tsx`. React renders `App`, which chooses a screen from the URL.
+2. Open `src/pages/CustomerManagement.tsx`. The directory calls `useCustomers()` to load records. Typing in Search changes the local search text and filters the list.
+3. Click **Add customer**. The create page passes its `handleSave` function to `CustomerForm` as a prop named `onSave`.
+4. Click **Save customer**. Ant Design checks each field. If the form is valid, it calls `save`, which converts the date to text and calls `onSave`.
+5. In `src/services/customerService.ts`, `createCustomer` checks the PAN and sends a POST request. After success the page returns to the directory and loads the saved records.
+6. Try **Edit**. The same form starts with the saved values. This time `onSave` calls `updateCustomer`, which sends a PUT request.
+
 ## Source structure
 
 - components: customer list, form, view and delete confirmation.

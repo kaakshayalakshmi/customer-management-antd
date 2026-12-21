@@ -9,6 +9,10 @@ const API_URL = "http://localhost:3001/customers";
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, options);
 
+  if (response.status === 404) {
+    throw new Error("Customer not found.");
+  }
+
   if (!response.ok) {
     throw new Error("Request failed (" + response.status + ").");
   }
@@ -29,6 +33,7 @@ async function checkPan(pan: string, currentId?: number): Promise<void> {
     API_URL + "?pan=" + encodeURIComponent(pan),
   );
 
+  // An edit can keep the same PAN, but two different customers cannot share it.
   if (matches.some((customer) => customer.id !== currentId)) {
     throw new Error("PAN already exists.");
   }

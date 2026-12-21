@@ -21,16 +21,19 @@ import CustomerManagement, {
 } from "./pages/CustomerManagement";
 import "./App.css";
 
+function getPageTitle(path: string) {
+  if (path === "/customers") return "Directory";
+  if (path === "/customers/new") return "New customer";
+  if (path.endsWith("/edit")) return "Edit customer";
+  return "Customer details";
+}
+
 function Workspace() {
   const { pathname } = useLocation();
-  const creating = pathname === "/customers/new";
-  const title = creating
-    ? "New customer"
-    : pathname.endsWith("/edit")
-      ? "Edit customer"
-      : pathname === "/customers"
-        ? "Directory"
-        : "Customer details";
+  const path = pathname.replace(/\/$/, "");
+  const creating = path === "/customers/new";
+  const title = getPageTitle(path);
+
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Layout.Sider breakpoint="lg" collapsedWidth={0} width={224}>
@@ -79,6 +82,7 @@ function Workspace() {
     </Layout>
   );
 }
+
 export default function App() {
   return (
     <ConfigProvider
